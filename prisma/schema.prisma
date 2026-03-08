@@ -1,0 +1,352 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ArtifactType {
+  markdown
+  url
+}
+
+enum WorkerLane {
+  pre_vetted
+  public_applicant
+}
+
+enum WorkerStatus {
+  applied
+  pending_review
+  approved_pool
+  active
+  suspended
+  rejected
+}
+
+enum ApplicationStatus {
+  submitted
+  screening
+  approved_pool
+  pending_review
+  rejected
+  withdrawn
+}
+
+enum TaskStatus {
+  created
+  assigned
+  submitted
+  verified_passed
+  verified_needs_rework
+  verified_failed
+  paid
+  paused
+  disputed
+  cancelled
+}
+
+enum AssignmentStatus {
+  proposed
+  accepted
+  declined
+  cancelled
+  completed
+}
+
+enum SubmissionStatus {
+  draft
+  submitted
+  needs_rework
+  passed
+  failed
+}
+
+enum VerificationStatus {
+  passed
+  needs_rework
+  failed
+}
+
+enum PayoutStatus {
+  draft
+  created
+  blocked
+  paid
+  failed
+  cancelled
+}
+
+enum DisputeStatus {
+  open
+  under_review
+  resolved_upheld
+  resolved_rejected
+}
+
+enum AuditActorType {
+  system
+  founder
+  worker
+}
+
+enum AuditSubjectType {
+  company
+  founder_policy
+  worker
+  application
+  task
+  assignment
+  submission
+  verification
+  payout
+  dispute
+}
+
+model Company {
+  id            String       @id @default(cuid())
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  name          String
+  founderName   String?
+  founderEmail  String?
+  businessGoal  String?
+  founderPolicy FounderPolicy?
+  workers       Worker[]
+  applications  Application[]
+  tasks         Task[]
+  assignments   Assignment[]
+  submissions   Submission[]
+  verifications Verification[]
+  payouts       Payout[]
+  disputes      Dispute[]
+  auditEvents   AuditEvent[]
+
+  @@map("companies")
+}
+
+model FounderPolicy {
+  id                   String         @id @default(cuid())
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  companyId            String         @unique
+  dailyBudgetCapCents  Int
+  maxPayoutPerTaskCents Int
+  assignmentsPaused    Boolean        @default(false)
+  payoutsFrozen        Boolean        @default(false)
+  allowedArtifactTypes ArtifactType[]
+  company              Company        @relation(fields: [companyId], references: [id])
+
+  @@map("founder_policies")
+}
+
+model Worker {
+  id              String       @id @default(cuid())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  companyId       String
+  lane            WorkerLane
+  status          WorkerStatus
+  displayName     String
+  email           String
+  skillTags       String[]
+  sampleUrls      String[]
+  rateCents       Int
+  availability    String?
+  payoutReady     Boolean      @default(false)
+  stripeAccountId String?
+  company         Company      @relation(fields: [companyId], references: [id])
+  application     Application?
+  assignments     Assignment[]
+  submissions     Submission[]
+  payouts         Payout[]
+  disputes        Dispute[]
+
+  @@unique([companyId, email])
+  @@index([companyId, status])
+  @@map("workers")
+}
+
+model Application {
+  id              String            @id @default(cuid())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  companyId       String
+  workerId        String?           @unique
+  status          ApplicationStatus
+  applicantName   String
+  applicantEmail  String
+  skillTags       String[]
+  sampleUrls      String[]
+  desiredRateCents Int
+  notes           String?
+  company         Company           @relation(fields: [companyId], references: [id])
+  worker          Worker?           @relation(fields: [workerId], references: [id])
+
+  @@index([companyId, status])
+  @@map("applications")
+}
+
+model Task {
+  id                   String       @id @default(cuid())
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  companyId            String
+  blockedByTaskId      String?
+  title                String
+  whyNow               String
+  status               TaskStatus
+  expectedArtifactType ArtifactType
+  budgetCapCents       Int
+  deadline             DateTime
+  priority             Int          @default(0)
+  followUpAt           DateTime?
+  acceptanceChecklist  Json
+  company              Company      @relation(fields: [companyId], references: [id])
+  blockedByTask        Task?        @relation("TaskDependencies", fields: [blockedByTaskId], references: [id])
+  dependentTasks       Task[]       @relation("TaskDependencies")
+  assignments          Assignment[]
+  submissions          Submission[]
+  verifications        Verification[]
+  payouts              Payout[]
+  disputes             Dispute[]
+
+  @@index([companyId, status])
+  @@map("tasks")
+}
+
+model Assignment {
+  id           String           @id @default(cuid())
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  companyId    String
+  taskId       String
+  workerId     String
+  status       AssignmentStatus
+  assignedAt   DateTime         @default(now())
+  respondedAt  DateTime?
+  acceptedAt   DateTime?
+  declinedAt   DateTime?
+  cancelledAt  DateTime?
+  taskSnapshot Json?
+  company      Company          @relation(fields: [companyId], references: [id])
+  task         Task             @relation(fields: [taskId], references: [id])
+  worker       Worker           @relation(fields: [workerId], references: [id])
+  submissions  Submission[]
+
+  @@index([companyId, status])
+  @@index([taskId, workerId])
+  @@map("assignments")
+}
+
+model Submission {
+  id              String           @id @default(cuid())
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  companyId       String
+  taskId          String
+  workerId        String
+  assignmentId    String?
+  status          SubmissionStatus
+  artifactType    ArtifactType
+  markdownContent String?
+  artifactUrl     String?
+  attemptNumber   Int              @default(1)
+  submittedAt     DateTime?
+  company         Company          @relation(fields: [companyId], references: [id])
+  task            Task             @relation(fields: [taskId], references: [id])
+  worker          Worker           @relation(fields: [workerId], references: [id])
+  assignment      Assignment?      @relation(fields: [assignmentId], references: [id])
+  verification    Verification?
+  payout          Payout?
+
+  @@index([companyId, status])
+  @@index([taskId, workerId])
+  @@map("submissions")
+}
+
+model Verification {
+  id           String             @id @default(cuid())
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  companyId    String
+  taskId       String
+  submissionId String             @unique
+  status       VerificationStatus
+  reasonCodes  String[]
+  details      Json?
+  verifiedAt   DateTime           @default(now())
+  company      Company            @relation(fields: [companyId], references: [id])
+  task         Task               @relation(fields: [taskId], references: [id])
+  submission   Submission         @relation(fields: [submissionId], references: [id])
+  payout       Payout?
+
+  @@index([companyId, status])
+  @@map("verifications")
+}
+
+model Payout {
+  id            String       @id @default(cuid())
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  companyId     String
+  taskId        String       @unique
+  workerId      String
+  submissionId  String?      @unique
+  verificationId String?     @unique
+  status        PayoutStatus
+  amountCents   Int
+  blockedReason String?
+  paidAt        DateTime?
+  company       Company      @relation(fields: [companyId], references: [id])
+  task          Task         @relation(fields: [taskId], references: [id])
+  worker        Worker       @relation(fields: [workerId], references: [id])
+  submission    Submission?  @relation(fields: [submissionId], references: [id])
+  verification  Verification? @relation(fields: [verificationId], references: [id])
+  dispute       Dispute?
+
+  @@index([companyId, status])
+  @@map("payouts")
+}
+
+model Dispute {
+  id          String        @id @default(cuid())
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  companyId   String
+  taskId      String
+  workerId    String?
+  payoutId    String?       @unique
+  status      DisputeStatus
+  reason      String
+  openedAt    DateTime      @default(now())
+  resolvedAt  DateTime?
+  resolution  String?
+  company     Company       @relation(fields: [companyId], references: [id])
+  task        Task          @relation(fields: [taskId], references: [id])
+  worker      Worker?       @relation(fields: [workerId], references: [id])
+  payout      Payout?       @relation(fields: [payoutId], references: [id])
+
+  @@index([companyId, status])
+  @@index([taskId])
+  @@map("disputes")
+}
+
+model AuditEvent {
+  id          String           @id @default(cuid())
+  createdAt   DateTime         @default(now())
+  companyId   String
+  actorType   AuditActorType
+  actorId     String
+  subjectType AuditSubjectType
+  subjectId   String
+  action      String
+  payload     Json
+  company     Company          @relation(fields: [companyId], references: [id])
+
+  @@index([companyId, createdAt])
+  @@index([subjectType, subjectId, createdAt])
+  @@map("audit_events")
+}

@@ -1,0 +1,51 @@
+{
+  "name": "bigboss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "task-10:demo-seed": "BIGBOSS_TEST_MODE=1 tsx scripts/demo/seed.ts",
+    "test:e2e:golden": "BIGBOSS_TEST_MODE=1 playwright test --workers=1 tests/e2e/golden-path.spec.ts",
+    "demo:reset": "BIGBOSS_TEST_MODE=1 tsx scripts/demo/reset.ts",
+    "demo:seed": "BIGBOSS_TEST_MODE=1 tsx scripts/demo/seed.ts",
+    "demo:golden-path": "BIGBOSS_TEST_MODE=1 tsx scripts/demo/golden-path.ts",
+    "demo:replay": "BIGBOSS_TEST_MODE=1 tsx scripts/demo/golden-path.ts",
+    "ci:failure-example": "tsx scripts/ci/fail-verification-example.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
+    "db:seed": "prisma db seed"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "5.22.0",
+    "next": "13.5.11",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "stripe": "14.25.0",
+    "zod": "3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.39.0",
+    "@testing-library/jest-dom": "6.4.8",
+    "@testing-library/react": "14.3.1",
+    "@types/node": "20.17.30",
+    "@types/react": "18.3.20",
+    "@types/react-dom": "18.3.6",
+    "eslint": "8.57.1",
+    "eslint-config-next": "13.5.11",
+    "jsdom": "22.1.0",
+    "prisma": "5.22.0",
+    "tsx": "3.14.0",
+    "typescript": "5.4.5",
+    "vitest": "0.34.6"
+  }
+}
