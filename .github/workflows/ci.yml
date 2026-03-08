@@ -1,0 +1,45 @@
+name: bigboss-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      CI: "1"
+      NODE_ENV: test
+      BIGBOSS_TEST_MODE: "1"
+      PLAYWRIGHT_E2E_PORT: "3201"
+      DATABASE_URL: "postgresql://offline:offline@127.0.0.1:5432/bigboss"
+      STRIPE_SECRET_KEY: "sk_test_bigboss_ci"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: |
+          rm -rf .next
+          npm run typecheck
+
+      - name: Unit and integration tests
+        run: npm run test
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright end-to-end tests
+        run: npm run test:e2e
