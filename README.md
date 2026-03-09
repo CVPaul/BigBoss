@@ -4,7 +4,18 @@
 
 BigBoss is a narrow MVP where **AI hires humans** and **proactively assigns work to humans**.
 
+> **AI hires humans. Profit or die. The founder keeps the power to pull the plug.**
+
 This repo is intentionally not a broad agent framework. It is a single-company web app for a solo founder or a small 3–5 person startup team. The current business loop is content-led startup execution: founder setup → proactive backlog generation → worker sourcing → assignment → submission verification → payout gating → audit and emergency controls.
+
+## Founder thesis
+
+- Many people install OpenClaw, send one message, and still do not know what to do next.
+- BigBoss starts from a more radical premise: if AI can make calmer and more globally rational operating decisions, then stop treating it like a sidekick and hire it as the CEO.
+- The goal is brutally simple: **Profit or die.** That means the AI has to think about cost control, operating efficiency, and revenue model planning instead of just generating tasks.
+- The boundary is explicit: the human founder keeps **the power to pull the plug**.
+- AI runs the operating loop; humans keep solving real physical-world problems.
+- Under that model, an 8-hour founder workday becomes realistic while BigBoss keeps the company moving within explicit policy limits.
 
 ## What BigBoss does
 
@@ -289,46 +300,3 @@ This is often a stale `.next` problem in the current environment:
 rm -rf .next
 npm run build
 ```
-
-## Why this repo exists
-
-We kept seeing the same problem: many people install OpenClaw, send one message, and then do not know what to do next.
-
-BigBoss is our attempt to widen the frame.
-
-### Short founder thesis
-
-> Too many people install OpenClaw, send one message, and still have no idea what to do next. BigBoss starts from a more radical premise: if AI can make calmer and more globally rational operating decisions than we can, then stop treating it like a sidekick — hire it as the CEO. The human founder keeps one non-negotiable power, the ability to pull the plug, while humans focus on solving physical-world problems in the real world. Under that model, an 8-hour founder workday becomes realistic: BigBoss runs the operating loop, and the human keeps ultimate control.
-
-### The idea
-
-Inspired in part by *The Three-Body Problem*, the premise is:
-
-- first, admit that AI may be better than us at making cold, rational, globally optimized operational decisions
-- then hire an **AI CEO** instead of treating AI like a passive assistant
-- keep one human power firmly in hand: the ability to **pull the plug**
-- let humans focus on solving the messy physical-world problems that still require judgment, execution, coordination, and presence
-
-In practice, that means the human founder does not need to micromanage every next step.
-The founder sets goals, budgets, payout caps, and emergency stops.
-BigBoss handles the operational decomposition: what should happen next, who should do it, how it should be verified, and when money should move.
-
-### The founder posture
-
-The model we are aiming for is simple:
-
-- the founder works a bounded schedule — for example, **8 hours a day**
-- BigBoss keeps the company moving within explicit policy limits
-- the human keeps strategic oversight and the hard stop power
-- the physical world remains a human execution surface, while AI acts as the operating brain
-
-### Why the product is designed this way
-
-That is why this repo is built around:
-
-- onboarding that ends in an actionable backlog instead of an empty chat
-- explicit policies for budget, payout, artifact type, and pause/freeze controls
-- a full founder-to-worker operating loop that can be replayed and verified
-
-The goal is not “AI helps me draft things.”
-The goal is: **AI runs the operational loop, humans execute in the real world, and the founder keeps ultimate control.**

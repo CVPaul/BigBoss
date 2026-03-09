@@ -17,10 +17,10 @@ export function HomePageContent() {
           <span className="bb-kicker">BigBoss / founder control room</span>
           <span className="bb-badge">Founder onboarding</span>
         </div>
-        <h1 className="bb-title">AI hires humans. The founder stays in control.</h1>
+        <h1 className="bb-title">AI hires humans. Profit or die.</h1>
         <p className="bb-copy bb-copy--hero">
-          Launch a company profile, lock policy caps, and land in a starter backlog with real
-          next moves instead of a blank dashboard.
+          Launch a company profile, lock policy caps, and let BigBoss run the operating loop while
+          the founder keeps the power to pull the plug.
         </p>
         <div className="bb-action-row">
           <Link className="bb-button" href="/onboarding">
