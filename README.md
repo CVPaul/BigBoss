@@ -292,8 +292,43 @@ npm run build
 
 ## Why this repo exists
 
-The product thesis is simple:
+We kept seeing the same problem: many people install OpenClaw, send one message, and then do not know what to do next.
 
-> OpenClaw can leave people asking what to do after install. BigBoss should not. BigBoss proactively hires humans and assigns the next useful work.
+BigBoss is our attempt to widen the frame.
 
-That is why founder onboarding ends with tasks, worker flows are explicit, and the repo emphasizes deterministic verification of the full founder-to-worker loop.
+### Short founder thesis
+
+> Too many people install OpenClaw, send one message, and still have no idea what to do next. BigBoss starts from a more radical premise: if AI can make calmer and more globally rational operating decisions than we can, then stop treating it like a sidekick — hire it as the CEO. The human founder keeps one non-negotiable power, the ability to pull the plug, while humans focus on solving physical-world problems in the real world. Under that model, an 8-hour founder workday becomes realistic: BigBoss runs the operating loop, and the human keeps ultimate control.
+
+### The idea
+
+Inspired in part by *The Three-Body Problem*, the premise is:
+
+- first, admit that AI may be better than us at making cold, rational, globally optimized operational decisions
+- then hire an **AI CEO** instead of treating AI like a passive assistant
+- keep one human power firmly in hand: the ability to **pull the plug**
+- let humans focus on solving the messy physical-world problems that still require judgment, execution, coordination, and presence
+
+In practice, that means the human founder does not need to micromanage every next step.
+The founder sets goals, budgets, payout caps, and emergency stops.
+BigBoss handles the operational decomposition: what should happen next, who should do it, how it should be verified, and when money should move.
+
+### The founder posture
+
+The model we are aiming for is simple:
+
+- the founder works a bounded schedule — for example, **8 hours a day**
+- BigBoss keeps the company moving within explicit policy limits
+- the human keeps strategic oversight and the hard stop power
+- the physical world remains a human execution surface, while AI acts as the operating brain
+
+### Why the product is designed this way
+
+That is why this repo is built around:
+
+- onboarding that ends in an actionable backlog instead of an empty chat
+- explicit policies for budget, payout, artifact type, and pause/freeze controls
+- a full founder-to-worker operating loop that can be replayed and verified
+
+The goal is not “AI helps me draft things.”
+The goal is: **AI runs the operational loop, humans execute in the real world, and the founder keeps ultimate control.**
